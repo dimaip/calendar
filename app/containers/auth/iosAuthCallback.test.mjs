@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { InMemoryWebStorage, OidcClient, WebStorageStateStore } from 'oidc-client-ts';
-import { getIosAuthReturnUrl, iosAuthState, parseIosAuthCallback } from './iosAuthCallback.ts';
+import { getIosAuthHandoff, iosAuthState, parseIosAuthCallback } from './iosAuthCallback.ts';
 
 const publicUrl = 'https://molitva.app';
 const authority = 'https://login.example.test';
@@ -31,7 +32,13 @@ test('a native sign-in returns to the original OIDC client and redeems its code 
     browserCallback.searchParams.set('code', 'fixture+code');
     browserCallback.searchParams.set('state', authorization.get('state'));
     browserCallback.searchParams.set('unrelated', 'discard');
-    const deepLink = getIosAuthReturnUrl(browserCallback, publicUrl);
+    const deepLink = getIosAuthHandoff(browserCallback, publicUrl).url;
+    const scheme = new URL(deepLink).protocol.slice(0, -1);
+    assert.equal(scheme, 'app.molitva.auth');
+    const plist = readFileSync(new URL('../../../ios/App/App/Info.plist', import.meta.url), 'utf8');
+    const registeredSchemes = plist.match(/<key>CFBundleURLSchemes<\/key>\s*<array>(.*?)<\/array>/s)?.[1];
+    assert.ok(registeredSchemes?.includes(`<string>${scheme}</string>`));
+    assert.ok(!registeredSchemes?.includes('<string>capacitor</string>'));
     const callback = parseIosAuthCallback(deepLink);
     assert.equal(callback.state, authorization.get('state'));
     assert.equal(new URL(callback.url).searchParams.has('unrelated'), false);
@@ -64,15 +71,21 @@ test('standard web callbacks and URLs outside the configured HTTPS callback are 
         `https://evil.example/?code=test&state=a%3B${iosAuthState}`,
         `${publicUrl}/another-path?code=test&state=a%3B${iosAuthState}`,
     ]) {
-        assert.equal(getIosAuthReturnUrl(new URL(url), publicUrl), null);
+        assert.equal(getIosAuthHandoff(new URL(url), publicUrl), null);
     }
 });
 
 test('the app consumes only the designated callback route and can receive a sign-in error', () => {
     const browser = new URL(`${publicUrl}/?error=access_denied&state=a%3B${iosAuthState}`);
-    const deepLink = getIosAuthReturnUrl(browser, publicUrl);
+    const deepLink = getIosAuthHandoff(browser, publicUrl).url;
     assert.equal(new URL(parseIosAuthCallback(deepLink).url).searchParams.get('error'), 'access_denied');
     assert.equal(parseIosAuthCallback(deepLink.replace('molitva-auth', 'unrelated')), null);
-    assert.equal(parseIosAuthCallback(deepLink.replace('capacitor:', 'https:')), null);
+    assert.equal(parseIosAuthCallback(deepLink.replace('app.molitva.auth:', 'capacitor:')), null);
     assert.equal(parseIosAuthCallback('not a URL'), null);
+});
+
+test('legacy callbacks show an upgrade instead of opening the shared Capacitor scheme', () => {
+    const browser = new URL(`${publicUrl}/?code=test&state=a%3Bmolitva-ios`);
+    assert.deepEqual(getIosAuthHandoff(browser, publicUrl), { url: null });
+    assert.equal(parseIosAuthCallback('capacitor://molitva-auth/callback?code=test&state=a%3Bmolitva-ios'), null);
 });

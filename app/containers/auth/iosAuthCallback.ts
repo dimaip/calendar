@@ -1,8 +1,9 @@
-export const iosAuthState = 'molitva-ios';
+export const iosAuthState = 'molitva-ios-v2';
+const legacyIosAuthState = 'molitva-ios';
 
-const iosCallback = 'capacitor://molitva-auth/callback';
+const iosCallback = 'app.molitva.auth://molitva-auth/callback';
 
-function readCallbackParams(url: URL) {
+function readCallbackParams(url: URL, marker: string) {
     const params = url.searchParams;
     const state = params.get('state');
     const code = params.get('code');
@@ -10,7 +11,7 @@ function readCallbackParams(url: URL) {
     if (
         params.getAll('state').length !== 1 ||
         !state ||
-        !state.endsWith(`;${iosAuthState}`) ||
+        !state.endsWith(`;${marker}`) ||
         params.getAll('code').length + params.getAll('error').length !== 1 ||
         (!code && !error)
     ) {
@@ -24,12 +25,14 @@ function readCallbackParams(url: URL) {
     return { state, response };
 }
 
-export function getIosAuthReturnUrl(url: URL, publicUrl: string | undefined) {
+export function getIosAuthHandoff(url: URL, publicUrl: string | undefined) {
     if (!publicUrl) return null;
     const expected = new URL(publicUrl);
     if (url.protocol !== 'https:' || url.origin !== expected.origin || url.pathname !== expected.pathname) return null;
-    const params = readCallbackParams(url);
-    return params ? `${iosCallback}?${params.response}` : null;
+    const params = readCallbackParams(url, iosAuthState);
+    if (params) return { url: `${iosCallback}?${params.response}` };
+    if (readCallbackParams(url, legacyIosAuthState)) return { url: null };
+    return null;
 }
 
 export function parseIosAuthCallback(value: string) {
@@ -42,6 +45,6 @@ export function parseIosAuthCallback(value: string) {
     if (`${url.protocol}//${url.host}${url.pathname}` !== iosCallback || url.username || url.password || url.hash) {
         return null;
     }
-    const params = readCallbackParams(url);
+    const params = readCallbackParams(url, iosAuthState);
     return params ? { url: `${iosCallback}?${params.response}`, state: params.state } : null;
 }
