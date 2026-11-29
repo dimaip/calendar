@@ -12,8 +12,10 @@ import Bell from 'components/svgs/Bell';
 import { useHistory } from 'react-router-dom';
 import Share from 'components/Share/Share';
 import useDay from 'hooks/useDay';
+import useTodayDateKey from 'hooks/useTodayDateKey';
 import SettingsButton from 'components/SettingsButton/SettingsButton';
 import CalendarStreakWidget from 'containers/HabitTracker/CalendarStreakWidget';
+import { formatDateKey } from 'utils/formatDateKey';
 
 import { api } from '../../../convex/_generated/api';
 
@@ -122,12 +124,11 @@ const UpdatesButton = ({ hasUnread }: { hasUnread: boolean }) => {
 
 const Today = ({ date, setNewDate }) => {
     const theme = useTheme();
-    const todayDate = new Date();
-    const todayDateString = todayDate.toISOString().slice(0, 10);
+    const todayDateString = useTodayDateKey();
     if (date === todayDateString) {
         return null;
     }
-    const setToday = () => setNewDate(todayDateString);
+    const setToday = () => setNewDate(formatDateKey(new Date()));
     return (
         <Button
             onClick={setToday}
