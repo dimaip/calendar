@@ -1,15 +1,36 @@
 import React from 'react';
 import { css } from 'emotion';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useHistory, useParams } from 'react-router-dom';
 import { useTheme } from 'emotion-theming';
 import CrossIcon from 'components/svgs/CrossIcon';
 import Bible from 'components/svgs/Bible';
 import Prayer from 'components/svgs/Prayer';
 import Sermons from 'components/svgs/Sermons';
+import useTodayDateKey from 'hooks/useTodayDateKey';
+import { formatDateKey } from 'utils/formatDateKey';
 
 const BottomNav = ({ active }) => {
-    const { date = new Date().toISOString().slice(0, 10) } = useParams();
+    const history = useHistory();
+    const { date: paramDate } = useParams<{ date?: string }>();
+    const todayDateString = useTodayDateKey(!paramDate);
+    const date = paramDate || todayDateString;
     const theme = useTheme();
+
+    const handleDateNavClick =
+        (suffix = '') =>
+        (event: React.MouseEvent<HTMLAnchorElement>) => {
+            if (paramDate) {
+                return;
+            }
+            if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+                return;
+            }
+            const currentToday = formatDateKey(new Date());
+            if (currentToday !== date) {
+                event.preventDefault();
+                history.push(`/date/${currentToday}${suffix}`);
+            }
+        };
 
     const itemClass = css`
         height: 60px;
@@ -48,13 +69,18 @@ const BottomNav = ({ active }) => {
                     user-select: none;
                 `}
             >
-                <Link className={`${itemClass} ${active === 'calendar' ? activeClass : ''}`} to={`/date/${date}`}>
+                <Link
+                    className={`${itemClass} ${active === 'calendar' ? activeClass : ''}`}
+                    to={`/date/${date}`}
+                    onClick={handleDateNavClick()}
+                >
                     <CrossIcon colour={active === 'calendar' ? theme.colours.blue : theme.colours.gray} />
                     Календарь
                 </Link>
                 <Link
                     className={`${itemClass} ${active === 'services' ? activeClass : ''}`}
                     to={`/date/${date}/services`}
+                    onClick={handleDateNavClick('/services')}
                 >
                     <Prayer colour={active === 'services' ? theme.colours.blue : theme.colours.gray} />
                     Богослужение

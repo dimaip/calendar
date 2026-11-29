@@ -8,6 +8,7 @@ import SectionHeading from 'containers/Main/SectionHeading';
 import useSharedService, { SharedService } from 'hooks/useSharedService';
 import { useHistory, useParams } from 'react-router-dom';
 import { useAddSharedVersion } from 'hooks/useAddSharedVersion';
+import { formatDateKey } from 'utils/formatDateKey';
 
 const Inner = ({ sharedServiceData }: { sharedServiceData: SharedService }) => {
     const history = useHistory();
@@ -35,7 +36,7 @@ const Inner = ({ sharedServiceData }: { sharedServiceData: SharedService }) => {
                 title="Добавить"
                 onClick={() => {
                     addSharedVersion(sharedServiceData);
-                    history.push(`/date/${new Date().toISOString().slice(0, 10)}/service/${sharedServiceData.service}`);
+                    history.push(`/date/${formatDateKey(new Date())}/service/${sharedServiceData.service}`);
                 }}
                 className={css`
                     border-radius: 6px;
