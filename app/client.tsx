@@ -18,26 +18,30 @@ import * as serviceWorker from './serviceWorker';
 import Worker from './precache.worker.js';
 
 import './redirectToHome';
-import { getIosAuthReturnUrl } from './containers/auth/iosAuthCallback';
+import { getIosAuthHandoff } from './containers/auth/iosAuthCallback';
 
 import { isCapacitor } from 'utils/deviceInfo';
 import precache from 'precache.ts';
 import App from 'containers/App';
 
 window.APP_LOADED = true;
-const iosReturnUrl = getIosAuthReturnUrl(new URL(window.location.href), process.env.PUBLIC_URL);
-if (iosReturnUrl) {
+const iosHandoff = getIosAuthHandoff(new URL(window.location.href), process.env.PUBLIC_URL);
+if (iosHandoff) {
+    const { url: iosReturnUrl } = iosHandoff;
     window.history.replaceState(null, '', window.location.pathname);
     const returnScreen = document.getElementById('ios-auth-return');
     const returnButton = document.getElementById('ios-auth-open');
+    const upgradeScreen = document.getElementById('ios-auth-upgrade');
     const loader = document.getElementById('loader');
-    if (returnScreen && returnButton && loader) {
-        loader.style.display = 'none';
+    if (loader) loader.style.display = 'none';
+    if (iosReturnUrl && returnScreen && returnButton) {
         returnScreen.hidden = false;
         returnButton.addEventListener('click', () => {
             window.location.href = iosReturnUrl;
         });
         returnButton.focus();
+    } else if (upgradeScreen) {
+        upgradeScreen.hidden = false;
     }
 } else {
     const isProd = process.env.NODE_ENV === 'production';
