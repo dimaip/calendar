@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from 'react-query';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { Capacitor } from '@capacitor/core';
 import { captureException } from '@sentry/react';
-import { useSetRecoilState } from 'recoil';
+import { useRecoilValue, useSetRecoilState } from 'recoil';
 
 import { startIosLiveUpdates } from '../iosLiveUpdates';
 import Routes from '../Routes';
@@ -17,6 +17,7 @@ import { AuthProvider } from './AuthProvider';
 import { ConvexClientProvider } from './HabitTracker/ConvexClientProvider';
 
 import pendingUpdateState from 'state/pendingUpdateState';
+import menuShownState from 'state/menuShownState';
 import checkVersion from 'checkVersion';
 import precache from 'precache';
 import isDarkMode from 'utils/isDarkMode';
@@ -34,6 +35,7 @@ const queryClient = new QueryClient({
 
 export default () => {
     const setPendingUpdate = useSetRecoilState(pendingUpdateState);
+    const settingsOpen = useRecoilValue(menuShownState);
     useEffect(() => {
         const loader = document.getElementById('loader');
         const reactRoot = document.getElementById('react-root');
@@ -64,7 +66,9 @@ export default () => {
                                     await precache(true);
                                     await queryClient.refetchQueries();
                                 }}
-                                shouldPullToRefresh={() => window.scrollY <= 0 && !window.pullDownDisabled}
+                                shouldPullToRefresh={() =>
+                                    !settingsOpen && window.scrollY <= 0 && !window.pullDownDisabled
+                                }
                             >
                                 <Routes />
                             </Pullable>

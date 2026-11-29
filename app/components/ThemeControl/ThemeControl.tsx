@@ -9,13 +9,16 @@ import { useTheme } from 'emotion-theming';
 import System from 'components/svgs/System';
 
 const buttonStyle = css`
-    width: 33%;
-    display: block;
+    display: grid;
+    grid-template-rows: 70px auto;
+    align-items: center;
+    justify-content: center;
+    justify-items: center;
+    gap: 4px;
     text-align: center;
     border: 1px solid #d9dde5;
     border-radius: 8px;
-    margin-right: 12px;
-    padding: 12px;
+    padding: 12px 4px;
     font-size: 14px;
 `;
 const ThemeControl = (): JSX.Element | null => {
@@ -30,7 +33,9 @@ const ThemeControl = (): JSX.Element | null => {
     return (
         <div
             className={css`
-                display: flex;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
             `}
         >
             <Button
