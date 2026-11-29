@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { css } from 'emotion';
 
 import { BROADCAST_CHANNEL_URL } from '../../../convex/lib/broadcastSchedule';
@@ -6,6 +6,35 @@ import { BROADCAST_CHANNEL_URL } from '../../../convex/lib/broadcastSchedule';
 import { ZoomContext } from 'components/Zoom/Zoom';
 import { formatBroadcastCountdown } from 'domain/broadcastBanner';
 import type { BroadcastBanner } from 'domain/broadcastBanner';
+
+const BroadcastCountdown = ({ startAt, initialNow }: { startAt: number; initialNow: number }) => {
+    const [now, setNow] = useState(initialNow);
+
+    useEffect(() => {
+        let timer: number;
+        const tick = () => {
+            window.clearTimeout(timer);
+            const current = Date.now();
+            setNow(current);
+            if (current < startAt) {
+                timer = window.setTimeout(tick, 1000 - (current % 1000));
+            }
+        };
+        const onVisibilityChange = () => {
+            if (document.visibilityState === 'visible') tick();
+        };
+        tick();
+        window.addEventListener('focus', tick);
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('focus', tick);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+        };
+    }, [startAt]);
+
+    return <>{formatBroadcastCountdown(startAt, now)}</>;
+};
 
 const Banner = ({ banner, now }: { banner: BroadcastBanner; now: number }) => {
     const zoom = useContext(ZoomContext) ?? 1;
@@ -118,7 +147,7 @@ const Banner = ({ banner, now }: { banner: BroadcastBanner; now: number }) => {
                                     идет прямо сейчас
                                 </span>
                             ) : banner.state === 'countdown' ? (
-                                formatBroadcastCountdown(banner.occurrence.startAt, now)
+                                <BroadcastCountdown startAt={banner.occurrence.startAt} initialNow={now} />
                             ) : (
                                 <time
                                     dateTime={new Date(banner.occurrence.startAt).toISOString()}

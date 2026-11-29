@@ -1,6 +1,8 @@
 import { useTheme } from 'emotion-theming';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { css } from 'emotion';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const formatTime = (seconds) => new Date(1000 * parseInt(seconds || 0)).toISOString().substr(14, 5);
 
@@ -35,11 +37,16 @@ const el = (tagName, attributes, children) => {
     return element;
 };
 
-const augmentAudio = (audioElement, theme) => {
+const augmentAudio = (audioElement: HTMLAudioElement, theme) => {
     let touching = false;
+    if (audioElement.dataset.augmented) {
+        audioElement.removeAttribute('controls');
+        return;
+    }
     if (!audioElement.hasAttribute('controls')) {
         return;
     }
+    audioElement.dataset.augmented = 'true';
     audioElement.removeAttribute('controls');
 
     const played = el('div', {
@@ -134,13 +141,17 @@ const augmentAudio = (audioElement, theme) => {
             timer,
         ]
     );
-    audioElement.parentNode.insertBefore(ui, audioElement);
+    audioElement.parentNode?.insertBefore(ui, audioElement);
 
     const handlePlay = () => {
         play.innerHTML = audioElement.paused
             ? '<svg width="30" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M162.642 148.337h56.034v215.317h-56.034V148.338zM293.356 148.337h56.002v215.317h-56.002V148.338z"/></svg>'
             : '<svg width="30" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M152.443 136.417L359.557 255.99 152.443 375.583z"/></svg>';
-        audioElement.paused ? audioElement.play() : audioElement.pause();
+        if (audioElement.paused) {
+            void audioElement.play();
+        } else {
+            audioElement.pause();
+        }
     };
     play.addEventListener('click', handlePlay);
 
@@ -217,9 +228,9 @@ const augmentAudio = (audioElement, theme) => {
 
 const useAudio = (ref) => {
     const theme = useTheme();
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
         if (ref?.current) {
-            ref.current.querySelectorAll('audio').forEach((audioElement) => {
+            ref.current.querySelectorAll('audio').forEach((audioElement: HTMLAudioElement) => {
                 augmentAudio(audioElement, theme);
             });
         }
