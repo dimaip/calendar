@@ -30,18 +30,24 @@ export default function useBroadcastBanner(date: string) {
 
     // Unrelated dates remain empty while the schedule is loading.
     const banner = getBroadcastBanner(occurrences ?? [], date, now);
-    const tickInterval = banner?.state === 'countdown' ? 1000 : 60000;
+    const countdownStartAt = banner?.state === 'countdown' && banner.occurrence ? banner.occurrence.startAt : null;
     useEffect(() => {
         let timer: number;
-        const tick = () => {
+        const scheduleNext = (current: number) => {
             window.clearTimeout(timer);
-            setNow(Date.now());
-            timer = window.setTimeout(tick, tickInterval - (Date.now() % tickInterval));
+            const nextMinuteDelay = 60000 - (current % 60000);
+            const startDelay = countdownStartAt !== null ? Math.max(10, countdownStartAt - current) : Infinity;
+            timer = window.setTimeout(tick, Math.min(nextMinuteDelay, startDelay));
+        };
+        const tick = () => {
+            const current = Date.now();
+            setNow(current);
+            scheduleNext(current);
         };
         const onVisibilityChange = () => {
             if (document.visibilityState === 'visible') tick();
         };
-        tick();
+        scheduleNext(Date.now());
         window.addEventListener('focus', tick);
         document.addEventListener('visibilitychange', onVisibilityChange);
         return () => {
@@ -49,7 +55,7 @@ export default function useBroadcastBanner(date: string) {
             window.removeEventListener('focus', tick);
             document.removeEventListener('visibilitychange', onVisibilityChange);
         };
-    }, [tickInterval]);
+    }, [countdownStartAt]);
 
     return { banner, now };
 }

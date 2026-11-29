@@ -119,14 +119,18 @@ const PartRenderer = ({
     );
 };
 
+const DefaultLayout = ({ children }: { children: React.ReactNode }): JSX.Element => <>{children}</>;
+
+const defaultPartsProcessor = <T,>(parts: T): T => parts;
+
 const Parts = ({
     date,
     partNames,
     serviceType = null,
     fallback = null,
     alwaysShowFallback = false,
-    Layout = ({ children }) => children,
-    partsProcessor = (parts) => parts,
+    Layout = DefaultLayout,
+    partsProcessor = defaultPartsProcessor,
     fallbackRendersExternalTexts = false,
 }) => {
     const { lang, langA, langB } = useContext(LangContext);
