@@ -45,6 +45,9 @@ const SettingsMenu = () => {
                 bottom: 0,
                 zIndex: 1000,
                 overflowY: 'auto',
+                overscrollBehaviorY: 'contain',
+                paddingLeft: 'env(safe-area-inset-left)',
+                paddingRight: 'env(safe-area-inset-right)',
             }}
         >
             <div
@@ -54,6 +57,7 @@ const SettingsMenu = () => {
                     align-items: center;
                     position: sticky;
                     top: 0;
+                    padding-top: env(safe-area-inset-top);
                     background-color: ${theme.colours.white};
                 `}
             >
@@ -69,7 +73,7 @@ const SettingsMenu = () => {
                 </h3>
             </div>
 
-            <div style={{ padding: '0 18px' }}>
+            <div style={{ padding: '0 18px calc(18px + env(safe-area-inset-bottom))' }}>
                 <div style={{ marginBottom: '24px' }}>
                     <Zoom>
                         <h4
