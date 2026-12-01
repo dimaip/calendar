@@ -1,20 +1,13 @@
 import 'regenerator-runtime/runtime.js';
 import cachedFetch from 'utils/cachedFetch';
 import { formatDateKey } from 'utils/formatDateKey';
-import type { Sermon } from 'hooks/useFilteredSermons';
 
 const PRECACHE_DAYS = 10;
 const PRECACHE_INTERVAL = 3600 * 24 * 1000;
 let timer: ReturnType<typeof setTimeout>;
 
-// Dependency projections of the day endpoints; the remaining response fields
-// are cached unchanged, without introducing another calendar domain model.
 interface OfflineDayDependencies {
     readings?: Record<string, Record<string, string[]>> | null;
-    saints?: string | null;
-}
-interface OfflineExternalDayDependencies {
-    sermons?: Sermon[];
 }
 
 const precache = async (fromRefresh = false): Promise<void> => {
@@ -45,23 +38,16 @@ const precache = async (fromRefresh = false): Promise<void> => {
                 }
             }),
         ]);
-        // Prepare the complete calendar range before slower external details.
+        // Prepare the complete calendar range before fetching external calendar entries.
         await Promise.all(
             Array.from({ length: 3 }, async () => {
                 for (let next = dependencies.shift(); next; next = dependencies.shift()) {
                     const [date, day] = next;
                     const verses = day.readings?.Литургия;
-                    const external = await cachedFetch<OfflineExternalDayDependencies>(
+                    await cachedFetch(
                         `https://psmb.ru/?calendarDate=${date}${verses ? `&verses=${JSON.stringify(verses)}` : ''}`,
                         source
                     );
-                    const detailUrls = [
-                        ...Array.from((day.saints || '').matchAll(/data-saint=["']([^"']+)["']/g)).map(
-                            ([, id]) => `https://psmb.ru/sv/${id}.html?json=1`
-                        ),
-                        ...(external?.sermons || []).map(({ id }) => `https://psmb.ru/s/${id}.html?format=json`),
-                    ];
-                    for (const url of Array.from(new Set(detailUrls))) await cachedFetch(url, source);
                 }
             })
         );

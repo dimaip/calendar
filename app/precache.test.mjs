@@ -87,10 +87,9 @@ test('opening online prepares ten local calendar days ahead, including the last 
     }
     const firstExternal = env.requests.findIndex((r) => r.url.includes('calendarDate='));
     const lastCore = env.requests.findLastIndex((r) => /\/(day|parts|readings)\//.test(r.url));
-    assert.ok(firstExternal > lastCore, 'Slow external details must not delay the ten-day calendar range');
+    assert.ok(firstExternal > lastCore, 'The external calendar lookup runs after the core calendar requests');
     assert.ok(env.requests.some((r) => r.url.endsWith('/hymns')));
-    assert.ok(env.requests.some((r) => r.url === 'https://psmb.ru/sv/saint-1.html?json=1'));
-    assert.ok(env.requests.some((r) => r.url === 'https://psmb.ru/s/sermon-1.html?format=json'));
+    assert.equal(env.requests.filter((r) => r.url.startsWith('https://psmb.ru/')).length, days.length);
     assert.ok(env.requests.every((r) => r.mode === 'PREFETCH_NORMAL'));
     assert.ok(env.requests.every((r) => !/audio|\.mp3|\.m4a/.test(r.url)));
 });
