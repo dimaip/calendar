@@ -32,7 +32,14 @@ const useAddToTOC = (title: unknown, level?: number): string => {
     return processedDomId;
 };
 
-export const H1 = ({ children }): JSX.Element => <h1 className="H1">{children}</h1>;
+export const H1 = ({ children }): JSX.Element => {
+    const domId = useAddToTOC(children, 1);
+    return (
+        <h1 className="H1" id={domId}>
+            {children}
+        </h1>
+    );
+};
 
 export const H2 = ({ children }): JSX.Element => {
     const domId = useAddToTOC(children, 2);

@@ -162,34 +162,42 @@ const SelectBox = React.memo(
                                 )}
                                 {(skipFirstItem ? processedItems.slice(1) : processedItems).map((item, _index) => {
                                     const index = _index + (skipFirstItem ? 1 : 0);
+                                    const isSectionHeading = item.level === 1 || item.level === 2;
+                                    const nextLevel = processedItems[index + 1]?.level;
                                     return (
                                         <div
                                             className={css`
-                                                padding: ${item.level === 2
-                                                    ? '12px 12px 0 12px'
-                                                    : !item.level
-                                                    ? '12px'
-                                                    : '6px 12px'};
+                                                padding: ${
+                                                    isSectionHeading
+                                                        ? '12px 12px 0 12px'
+                                                        : !item.level
+                                                          ? '12px'
+                                                          : '6px 12px'
+                                                };
                                                 padding-left: ${item.level === 3 ? 24 : 12}px;
                                                 color: ${highlightedIndex === index
                                                     ? theme.colours.primary
                                                     : 'inherit'};
-                                                border-top: ${item.level === 2 || !item.level
-                                                    ? `1px solid ${theme.colours.lineGray}`
-                                                    : ''};
-                                                margin-bottom: ${item.level === 3 && items[index + 1]?.level === 2
-                                                    ? '8px'
-                                                    : '0px'};
+                                                border-top: ${
+                                                    isSectionHeading || !item.level
+                                                        ? `1px solid ${theme.colours.lineGray}`
+                                                        : ''
+                                                };
+                                                margin-bottom: ${
+                                                    item.level === 3 && (nextLevel === 1 || nextLevel === 2)
+                                                        ? '8px'
+                                                        : '0px'
+                                                };
                                             `}
                                             key={`${item.value}${index}`}
                                             {...getItemProps({ item, index })}
                                         >
                                             <div
                                                 className={`${
-                                                    item.level === 2
+                                                    isSectionHeading
                                                         ? css`
                                                               text-transform: uppercase;
-                                                              font-size: 14px;
+                                                              font-size: ${item.level === 1 ? 16 : 14}px;
                                                               font-weight: bold;
                                                               color: ${theme.colours.primary};
                                                               margin-top: 4px;
