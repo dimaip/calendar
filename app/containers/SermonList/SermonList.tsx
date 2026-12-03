@@ -140,13 +140,8 @@ const SermonListContainer = () => {
                                     cursor: pointer;
 
                                     &[aria-pressed='true'] {
-                                        background-color: ${theme.colours.bgGrayLight};
-                                        background-color: color-mix(
-                                            in srgb,
-                                            ${theme.colours.primary} 20%,
-                                            ${theme.colours.white}
-                                        );
-                                        box-shadow: inset 0 0 0 1px ${theme.colours.primary};
+                                        background-color: ${theme.colours.primary};
+                                        color: ${theme.colours.white};
                                     }
                                     &:focus-visible {
                                         outline: 2px solid ${theme.colours.primary};
