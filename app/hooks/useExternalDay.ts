@@ -1,11 +1,21 @@
 import { useQuery } from 'react-query';
+
+import type { Sermon } from './useFilteredSermons';
+
 import cachedFetch from 'utils/cachedFetch';
 import useDay from 'hooks/useDay';
 
-const fetchExternalDay = async (date: string, verses?: string[]): Promise<any> =>
-    cachedFetch(`https://psmb.ru/?calendarDate=${date}${verses ? `&verses=${JSON.stringify(verses)}` : ''}`);
+interface ExternalDay {
+    sermons?: Sermon[];
+    thisDays?: { id: string; title: string; link?: string; image?: string; bodytext: string }[];
+}
 
-const useExternalDay = (date: string): any => {
+const fetchExternalDay = async (date: string, verses?: string[]) =>
+    cachedFetch<ExternalDay>(
+        `https://psmb.ru/?calendarDate=${date}${verses ? `&verses=${JSON.stringify(verses)}` : ''}`
+    );
+
+const useExternalDay = (date: string) => {
     const dayQuery = useDay(date);
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access

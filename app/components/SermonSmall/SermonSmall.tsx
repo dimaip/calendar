@@ -1,27 +1,30 @@
 import React from 'react';
-import ButtonBox from 'components/ButtonBox/ButtonBox';
-import RightIcon from 'components/svgs/RightIcon';
-import SwipeableLink from 'components/SwipeableLink/SwipeableLink';
 import { css } from 'emotion';
 import { useTheme } from 'emotion-theming';
 import { useLocation } from 'react-router-dom';
 
-export interface Sermon {
-    id: string;
-    authorName: string;
-    title: string;
-    teaser: string;
-    date: string;
-}
+import ButtonBox from 'components/ButtonBox/ButtonBox';
+import RightIcon from 'components/svgs/RightIcon';
+import SwipeableLink from 'components/SwipeableLink/SwipeableLink';
+import type { AppTheme } from 'styles/getTheme';
+import getSermonVideoUrl from 'domain/sermonVideoUrl';
+import type { Sermon } from 'hooks/useFilteredSermons';
+import Video from 'components/svgs/Video';
 
-export const SermonSmall = ({ sermon, horizontal }: { sermon: Sermon; horizontal?: boolean }) => {
-    const theme = useTheme();
+export const SermonSmall = ({
+    sermon,
+    horizontal,
+}: {
+    sermon: Pick<Sermon, 'id' | 'authorName' | 'title' | 'teaser' | 'videoUrl'>;
+    horizontal?: boolean;
+}) => {
+    const theme = useTheme<AppTheme>();
     const location = useLocation();
     return (
         <SwipeableLink
             to={{
                 pathname: `/sermon/${sermon.id}`,
-                state: { backLink: location.pathname },
+                state: { backLink: location.pathname + location.search },
             }}
             key={sermon.id}
         >
@@ -70,8 +73,18 @@ export const SermonSmall = ({ sermon, horizontal }: { sermon: Sermon; horizontal
                         className={css`
                             flex-grow: 0;
                             flex-shrink: 0;
+                            color: ${theme.colours.primary};
+                            display: flex;
+                            align-items: flex-start;
+                            gap: 6px;
+                            margin-left: 4px;
                         `}
                     >
+                        {getSermonVideoUrl(sermon.videoUrl) && (
+                            <span role="img" aria-label="Есть видео" title="Есть видео">
+                                <Video />
+                            </span>
+                        )}
                         <RightIcon />
                     </div>
                 </div>

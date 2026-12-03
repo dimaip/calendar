@@ -1,13 +1,15 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { css } from 'emotion';
+import { useTheme } from 'emotion-theming';
+
 import Loader from 'components/Loader/Loader';
 import useExternalDay from 'hooks/useExternalDay';
 import Zoom from 'components/Zoom/Zoom';
 import ErrorMessage404 from 'components/ErrorMessage404/ErrorMessage404';
 import ErrorMessage500 from 'components/ErrorMessage500/ErrorMessage500';
 import RteText from 'components/RteText/RteText';
-import { useTheme } from 'emotion-theming';
+import SermonVideo from 'components/SermonVideo/SermonVideo';
 import LayoutInner from 'components/LayoutInner/LayoutInner';
 import { useDocumentTitle } from 'utils/useDocumentTitle';
 
@@ -57,6 +59,7 @@ const Sermon = () => {
                     >
                         {sermon.teaser}
                     </p>
+                    <SermonVideo title={sermon.title} videoUrl={sermon.videoUrl} />
                     <Zoom>
                         <RteText html={sermon.bodytext} />
                     </Zoom>
