@@ -9,7 +9,6 @@ import SwipeableLink from 'components/SwipeableLink/SwipeableLink';
 import type { AppTheme } from 'styles/getTheme';
 import getSermonVideoUrl from 'domain/sermonVideoUrl';
 import type { Sermon } from 'hooks/useFilteredSermons';
-import Video from 'components/svgs/Video';
 
 export const SermonSmall = ({
     sermon,
@@ -47,10 +46,45 @@ export const SermonSmall = ({
                     >
                         <p
                             className={css`
+                                display: flex;
+                                flex-wrap: wrap;
+                                align-items: center;
+                                gap: 4px 8px;
                                 margin-bottom: 8px;
                             `}
                         >
-                            {sermon.authorName}
+                            <span>{sermon.authorName}</span>
+                            {getSermonVideoUrl(sermon.videoUrl) && (
+                                <span
+                                    className={css`
+                                        display: inline-flex;
+                                        align-items: center;
+                                        gap: 6px;
+                                        padding: 2px 8px;
+                                        border-radius: 5px;
+                                        background-color: ${theme.colours.bgGray};
+                                        background-color: color-mix(
+                                            in srgb,
+                                            ${theme.colours.primary} 17%,
+                                            ${theme.colours.white}
+                                        );
+                                        color: ${theme.colours.darkGray};
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                        line-height: 1.4;
+                                        white-space: nowrap;
+
+                                        &::before {
+                                            content: '';
+                                            border-top: 5px solid transparent;
+                                            border-bottom: 5px solid transparent;
+                                            border-left: 7px solid currentColor;
+                                        }
+                                    `}
+                                >
+                                    Видео
+                                </span>
+                            )}
                         </p>
                         <h3
                             className={css`
@@ -73,18 +107,8 @@ export const SermonSmall = ({
                         className={css`
                             flex-grow: 0;
                             flex-shrink: 0;
-                            color: ${theme.colours.primary};
-                            display: flex;
-                            align-items: flex-start;
-                            gap: 6px;
-                            margin-left: 4px;
                         `}
                     >
-                        {getSermonVideoUrl(sermon.videoUrl) && (
-                            <span role="img" aria-label="Есть видео" title="Есть видео">
-                                <Video />
-                            </span>
-                        )}
                         <RightIcon />
                     </div>
                 </div>
