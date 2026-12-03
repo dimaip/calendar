@@ -10,7 +10,6 @@ import useSermonFacets from 'hooks/useSermonFacets';
 import SelectBox from 'components/SelectBox/SelectBox';
 import { SermonList } from 'components/SermonList/SermonList';
 import SolidSection from 'components/SolidSection/SolidSection';
-import Button from 'components/Button/Button';
 import Video from 'components/svgs/Video';
 import BottomNav from 'components/BottomNav/BottomNav';
 
@@ -121,23 +120,46 @@ const SermonListContainer = () => {
                                 activeOnTop
                                 title="Темы"
                             />
-                            <Button
+                            <button
+                                type="button"
                                 aria-pressed={withVideo}
                                 onClick={() => setFilter('video', withVideo ? undefined : '1')}
                                 className={css`
                                     display: inline-flex;
+                                    align-self: flex-start;
                                     align-items: center;
-                                    gap: 5px;
-                                    padding: 6px 10px;
-                                    border-radius: 8px;
-                                    background-color: ${withVideo ? theme.colours.primary : theme.colours.bgGray};
-                                    color: ${withVideo ? theme.colours.onPrimary : theme.colours.darkGray};
-                                    font-size: 15px;
+                                    gap: 6px;
+                                    min-height: 32px;
+                                    padding: 0 8px;
+                                    border-radius: 5px;
+                                    background-color: ${theme.colours.white};
+                                    color: ${theme.colours.darkGray};
+                                    font-size: 14px;
+                                    line-height: 1.1;
                                     white-space: nowrap;
+                                    cursor: pointer;
+
+                                    &[aria-pressed='true'] {
+                                        background-color: ${theme.colours.bgGrayLight};
+                                        background-color: color-mix(
+                                            in srgb,
+                                            ${theme.colours.primary} 20%,
+                                            ${theme.colours.white}
+                                        );
+                                        box-shadow: inset 0 0 0 1px ${theme.colours.primary};
+                                    }
+                                    &:focus-visible {
+                                        outline: 2px solid ${theme.colours.primary};
+                                        outline-offset: 2px;
+                                    }
+                                    > svg {
+                                        display: block;
+                                        flex: none;
+                                    }
                                 `}
                             >
                                 <Video /> С видео
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 </SolidSection>
