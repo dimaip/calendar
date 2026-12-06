@@ -13,6 +13,8 @@ function environment(now, missingDay = false) {
     const requests = [];
     const timers = new Map();
     const verses = { Рядовое: ['Лк., 59 зач., XI, 29-33.'] };
+    let activeExternalRequests = 0;
+    let maxExternalRequests = 0;
     const exports = {};
     const FixedDate = class extends Date {
         constructor(value = now) {
@@ -45,13 +47,27 @@ function environment(now, missingDay = false) {
                                   readings: { Литургия: verses },
                                   saints: `<a data-saint="saint-1">Saint</a><a data-saint='saint-1'>Saint</a>`,
                               };
-                    if (url.includes('calendarDate=')) return { sermons: [{ id: 'sermon-1' }] };
+                    if (url.includes('calendarDate=')) {
+                        activeExternalRequests++;
+                        maxExternalRequests = Math.max(maxExternalRequests, activeExternalRequests);
+                        await Promise.resolve();
+                        activeExternalRequests--;
+                        return { sermons: [{ id: 'sermon-1' }] };
+                    }
                     return {};
                 },
             };
         },
     });
-    return { precache: exports.default, requests, timers, verses };
+    return {
+        precache: exports.default,
+        requests,
+        timers,
+        verses,
+        get maxExternalRequests() {
+            return maxExternalRequests;
+        },
+    };
 }
 
 test('opening online prepares ten local calendar days ahead, including the last day’s vespers dependencies', async (t) => {
@@ -90,6 +106,7 @@ test('opening online prepares ten local calendar days ahead, including the last 
     assert.ok(firstExternal > lastCore, 'The external calendar lookup runs after the core calendar requests');
     assert.ok(env.requests.some((r) => r.url.endsWith('/hymns')));
     assert.equal(env.requests.filter((r) => r.url.startsWith('https://psmb.ru/')).length, days.length);
+    assert.equal(env.maxExternalRequests, 1);
     assert.ok(env.requests.every((r) => r.mode === 'PREFETCH_NORMAL'));
     assert.ok(env.requests.every((r) => !/audio|\.mp3|\.m4a/.test(r.url)));
 });

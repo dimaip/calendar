@@ -38,19 +38,14 @@ const precache = async (fromRefresh = false): Promise<void> => {
                 }
             }),
         ]);
-        // Prepare the complete calendar range before fetching external calendar entries.
-        await Promise.all(
-            Array.from({ length: 3 }, async () => {
-                for (let next = dependencies.shift(); next; next = dependencies.shift()) {
-                    const [date, day] = next;
-                    const verses = day.readings?.Литургия;
-                    await cachedFetch(
-                        `https://psmb.ru/?calendarDate=${date}${verses ? `&verses=${JSON.stringify(verses)}` : ''}`,
-                        source
-                    );
-                }
-            })
-        );
+        // Leave capacity in Neos for interactive requests while preparing offline dates.
+        for (const [date, day] of dependencies) {
+            const verses = day.readings?.Литургия;
+            await cachedFetch(
+                `https://psmb.ru/?calendarDate=${date}${verses ? `&verses=${JSON.stringify(verses)}` : ''}`,
+                source
+            );
+        }
     } finally {
         clearTimeout(timer);
         timer = setTimeout(() => {

@@ -1,5 +1,7 @@
 import storage from './StorageAPIWrapper';
 
+const pendingDownloads = new Map<string, Promise<string>>();
+
 const fetchAndStore = async (url: string): Promise<string> => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
@@ -16,6 +18,15 @@ const fetchAndStore = async (url: string): Promise<string> => {
     }
 };
 
+const downloadOnce = async (url: string): Promise<string> => {
+    const pending = pendingDownloads.get(url);
+    if (pending) return pending;
+
+    const download = fetchAndStore(url).finally(() => pendingDownloads.delete(url));
+    pendingDownloads.set(url, download);
+    return download;
+};
+
 function cachedFetch<T>(url: string, source?: 'NORMAL'): Promise<T>;
 // eslint-disable-next-line no-redeclare -- TypeScript overload for background prefetch results.
 function cachedFetch<T>(url: string, source: 'PREFETCH_NORMAL' | 'PREFETCH_RELOAD'): Promise<T | undefined>;
@@ -26,14 +37,14 @@ async function cachedFetch<T>(
 ): Promise<T | undefined> {
     try {
         if (source === 'PREFETCH_RELOAD') {
-            return JSON.parse(await fetchAndStore(url)) as T;
+            return JSON.parse(await downloadOnce(url)) as T;
         }
         const value = await storage.getItem(url);
         if (value === null) {
-            return JSON.parse(await fetchAndStore(url)) as T;
+            return JSON.parse(await downloadOnce(url)) as T;
         }
         if (source === 'NORMAL' && navigator.onLine !== false) {
-            void fetchAndStore(url).catch((error) => console.error(error));
+            void downloadOnce(url).catch((error) => console.error(error));
         }
         return JSON.parse(value) as T;
     } catch (error) {

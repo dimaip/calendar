@@ -108,6 +108,33 @@ test('a failed forced refresh settles and preserves the previous offline respons
     await assert.rejects(env.cachedFetch('missing'), /Offline/);
 });
 
+test('prefetch and a foreground lookup share a pending download for the same URL', async () => {
+    const env = environment();
+    const prefetched = env.cachedFetch('day', 'PREFETCH_NORMAL');
+    const foreground = env.cachedFetch('day');
+    await flush();
+    assert.deepEqual(env.requests, ['day']);
+    assert.equal(env.writes.length, 1);
+    env.writes.shift()();
+    assert.deepEqual(await Promise.all([prefetched, foreground]), [{ fresh: true }, { fresh: true }]);
+});
+
+test('a failed shared download leaves the URL available for a later retry', async () => {
+    const env = environment();
+    env.state.networkError = true;
+    await Promise.all([
+        assert.rejects(env.cachedFetch('day'), /Offline/),
+        env.cachedFetch('day', 'PREFETCH_RELOAD'),
+    ]);
+    assert.deepEqual(env.requests, ['day']);
+    env.state.networkError = false;
+    const retry = env.cachedFetch('day');
+    await flush();
+    assert.deepEqual(env.requests, ['day', 'day']);
+    env.writes.shift()();
+    assert.deepEqual(await retry, { fresh: true });
+});
+
 test('invalid JSON and HTTP failures cannot poison cached responses', async () => {
     for (const [status, body] of [
         [200, '<html>Bad gateway</html>'],
