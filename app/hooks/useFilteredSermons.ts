@@ -1,4 +1,5 @@
-import { useQuery } from 'react-query';
+import { useInfiniteQuery } from 'react-query';
+
 import cachedFetch from 'utils/cachedFetch';
 
 export interface Sermon {
@@ -9,36 +10,30 @@ export interface Sermon {
     teaser: string;
     bodytext: string;
     date?: string;
+    videoUrl?: string | null;
 }
 
-const fetchFilteredSermons = async (authorId?: string, themeId?: string, limit?: number, offset?: number): Promise<Sermon[]> => {
-    const url = new URL('https://psmb.ru/?listSermons=1');
+const useFilteredSermons = (
+    authorId: string | undefined,
+    themeId: string | undefined,
+    limit: number,
+    withVideo: boolean
+) =>
+    useInfiniteQuery(
+        ['filtered-sermons', { authorId, themeId, limit, withVideo }],
+        async ({ pageParam = 0 }) => {
+            const url = new URL('https://psmb.ru/?listSermons=1');
+            if (authorId) url.searchParams.set('author', authorId);
+            if (themeId) url.searchParams.set('theme', themeId);
+            if (withVideo) url.searchParams.set('withVideo', '1');
+            url.searchParams.set('limit', String(limit));
+            if (pageParam) url.searchParams.set('offset', String(pageParam));
 
-    if (authorId) {
-        url.searchParams.append('author', authorId);
-    }
-
-    if (themeId) {
-        url.searchParams.append('theme', themeId);
-    }
-
-    if (limit) {
-        url.searchParams.append('limit', limit.toString());
-    }
-
-    if (offset) {
-        url.searchParams.append('offset', offset.toString());
-    }
-
-    return cachedFetch(url.toString());
-};
-
-const useFilteredSermons = (authorId?: string, themeId?: string, limit?: number, offset?: number) =>
-    useQuery(
-        ['filtered-sermons', { authorId, themeId, limit, offset }],
-        async () => fetchFilteredSermons(authorId, themeId, limit, offset),
+            return cachedFetch<Sermon[]>(url.toString());
+        },
         {
             retry: false,
+            getNextPageParam: (lastPage, pages) => (lastPage.length === limit ? pages.length * limit : undefined),
         }
     );
 
