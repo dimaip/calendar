@@ -62,8 +62,8 @@ test('the dynamically loadable language corpus preserves complete Russian files 
     const russianFiles = languageFiles.filter((file) => path.basename(file) === 'ru.mdx');
     const churchSlavonicFiles = languageFiles.filter((file) => path.basename(file) === 'csj.mdx');
 
-    assert.equal(russianFiles.length, 915);
-    assert.equal(churchSlavonicFiles.length, 836);
+    assert.equal(russianFiles.length, 957);
+    assert.equal(churchSlavonicFiles.length, 878);
 
     for (const churchSlavonicFile of churchSlavonicFiles) {
         assert.equal(

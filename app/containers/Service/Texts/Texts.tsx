@@ -122,6 +122,17 @@ const useServices = (date, readings = {}): ServiceInfo[] => {
         },
 
         {
+            title: 'Последования таинств крещения и миропомазания',
+            id: 'baptismusConfirmatio',
+            enabled: true,
+            calendar: false,
+            lang: true,
+            skipRedirect: true,
+            group: 'Таинства',
+            warn: true,
+        },
+
+        {
             title: 'Пасхальное богослужение',
             id: 'easterChin',
             enabled: isEasterOffsetRange(0),
