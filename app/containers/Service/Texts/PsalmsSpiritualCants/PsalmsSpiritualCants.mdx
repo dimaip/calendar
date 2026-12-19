@@ -1,6 +1,11 @@
 import MdxLoader from 'containers/Service/Texts/MdxLoader';
+import Parts from 'components/Parts/Parts';
 
 # Псалмы и духовные песнопения
+
+{props.hymns}
+
+<Parts date={props.date} partNames={['shared.Величания']} Layout={props.SectionLayout} serviceType="Утреня" />
 
 ### Воскресная стихира, глас 6
 
