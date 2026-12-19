@@ -9,6 +9,8 @@ import Parts from 'components/Parts/Parts';
 
 <Parts date={props.date} partNames={['shared.Величания']} Layout={props.SectionLayout} serviceType="Утреня" />
 
+<If condition={props.isEasterOffsetRange(0, 39)}>
+
 ### Воскресная стихира, глас 6
 
 <MdxLoader src="Shared/EasterStihira" />
@@ -36,6 +38,8 @@ import Parts from 'components/Parts/Parts';
 ### Воскресная песнь, глас 6
 
 <MdxLoader src="Shared/VoskresnayaPesn" />
+
+</If>
 
 ### Псалом 8, глас 8, стихирный
 
