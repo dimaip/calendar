@@ -3,7 +3,9 @@ import Parts from 'components/Parts/Parts';
 
 # Псалмы и духовные песнопения
 
-{props.hymns}
+<Parts date={props.date} partNames={['shared.Тропари']} Layout={props.SectionLayout} serviceType="Утреня" />
+
+<Parts date={props.date} partNames={['shared.Кондаки']} Layout={props.SectionLayout} serviceType="Утреня" />
 
 <Parts date={props.date} partNames={['shared.Величания']} Layout={props.SectionLayout} serviceType="Утреня" />
 
