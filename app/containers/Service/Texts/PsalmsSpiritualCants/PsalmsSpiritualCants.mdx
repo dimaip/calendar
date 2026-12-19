@@ -1,6 +1,15 @@
 import MdxLoader from 'containers/Service/Texts/MdxLoader';
+import Parts from 'components/Parts/Parts';
 
 # Псалмы и духовные песнопения
+
+<Parts date={props.date} partNames={['shared.Тропари']} Layout={props.SectionLayout} serviceType="Утреня" />
+
+<Parts date={props.date} partNames={['shared.Кондаки']} Layout={props.SectionLayout} serviceType="Утреня" />
+
+<Parts date={props.date} partNames={['shared.Величания']} Layout={props.SectionLayout} serviceType="Утреня" />
+
+<If condition={props.isEasterOffsetRange(0, 39)}>
 
 ### Воскресная стихира, глас 6
 
@@ -29,6 +38,8 @@ import MdxLoader from 'containers/Service/Texts/MdxLoader';
 ### Воскресная песнь, глас 6
 
 <MdxLoader src="Shared/VoskresnayaPesn" />
+
+</If>
 
 ### Псалом 8, глас 8, стихирный
 
