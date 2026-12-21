@@ -1,10 +1,11 @@
 import React from 'react';
-import { SectionLayout } from 'components/SectionLayout/SectionLayout';
-import { makeIsEasterOffsetRange } from 'domain/getDayInfo';
 
 import PsalmsSpiritualCantsMdx from './PsalmsSpiritualCants.mdx';
 
-const PsalmsSpiritualCants = ({ date }): JSX.Element => {
+import { SectionLayout } from 'components/SectionLayout/SectionLayout';
+import { makeIsEasterOffsetRange } from 'domain/getDayInfo';
+
+const PsalmsSpiritualCants = ({ date }: { date: string }): JSX.Element => {
     const props = { date, isEasterOffsetRange: makeIsEasterOffsetRange(date), SectionLayout };
     return <PsalmsSpiritualCantsMdx {...props} />;
 };
