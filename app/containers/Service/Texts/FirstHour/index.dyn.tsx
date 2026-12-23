@@ -21,7 +21,11 @@ const Readings = ({ readingsForService, day }) =>
         <Loader />
     );
 
-const FirstHour = ({ date }): JSX.Element => {
+import { SectionLayout } from 'components/SectionLayout/SectionLayout';
+import { makeIsEasterOffsetRange } from 'domain/getDayInfo';
+
+const FirstHour = ({ date }: { date: string }): JSX.Element => {
+    const props = { date, isEasterOffsetRange: makeIsEasterOffsetRange(date), SectionLayout };
     const isEasterOffsetRange = makeIsEasterOffsetRange(date);
     const { data: day } = useDay(date);
     const dateObj = new Date(date);
