@@ -1,4 +1,4 @@
-import { makeIsEasterOffsetRange } from 'domain/getDayInfo';
+import { makeIsDate, makeIsEasterOffsetRange } from 'domain/getDayInfo';
 
 import React from 'react';
 import { css } from 'emotion';
@@ -21,7 +21,8 @@ const Readings = ({ readingsForService, day }) =>
         <Loader />
     );
 
-const FirstHour = ({ date }): JSX.Element => {
+const FirstHour = ({ date }: { date: string }): JSX.Element => {
+    const isDate = makeIsDate(date);
     const isEasterOffsetRange = makeIsEasterOffsetRange(date);
     const { data: day } = useDay(date);
     const dateObj = new Date(date);
@@ -36,7 +37,7 @@ const FirstHour = ({ date }): JSX.Element => {
         </>
     );
 
-    const props = { date, isEasterOffsetRange, greatLent, dayOfWeek, day, readings };
+    const props = { date, isDate, isEasterOffsetRange, greatLent, dayOfWeek, day, readings };
     return <FirstHourMdx {...props} />;
 };
 export default FirstHour;
