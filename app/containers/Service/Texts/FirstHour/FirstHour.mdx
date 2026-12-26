@@ -9,6 +9,12 @@ import ReadingsForService from 'containers/Readings/ReadingsForService';
 
 ## (1) Вступление
 
+<If condition={props.isDate(1, 18)}>
+
+    <MdxLoader src="FirstHour/VstupCarHourChristmasSochelnik" />
+    
+</If>
+
 <If condition={props.isEasterOffsetRange(-2)}>
     
     <MdxLoader src="FirstHour/VstupCarHour" />
